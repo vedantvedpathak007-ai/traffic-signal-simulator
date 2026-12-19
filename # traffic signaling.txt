@@ -1,0 +1,50 @@
+# traffic signaling
+
+What the project does
+
+- A pygame‑based, real‑time traffic‑signal simulator for a4‑way intersection (North, East, South, West).- Vehicles are represented by simple blue rectangles; counts per road are adjustable via keyboard.- Traffic lights cycle GREEN → YELLOW (2s) → GREEN, with green duration calculated as BASE_GREEN (5s) + vehicles[road] × FACTOR (0.7).- Press 1‑4 to trigger an emergency on a chosen road; an orange ambulance appears, moves across the screen, logs the event to emergency_log.txt, and ends the emergency when it exits the window.- Press W/S/D/A/I/K/L/J to change vehicle counts per direction; Esc quits.What’s already implemented (✅)
+┌────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ Area │ Implemented features │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Core simulation │ 4‑way intersection, green‑time calculation, signal state machine, basic vehicle removal on green. │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Rendering │ Draw roads, traffic‑light circles, cars, info panel (vehicle counts + current signal). │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Emergency handling │ Spawn ambulance, move it, log emergencies with timestamps. │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ User controls │ Keyboard controls for vehicle counts, emergency selection, quit. │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Logging │ emergency_log.txt records every emergency with date‑time. │
+├────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Timing │ Fixed60FPS loop, consistent timing via pygame.time.Clock(). │
+└────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Key Gaps & Issues (❌)
+
+┌─────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│      Category       │                                                            Problem                                                            │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Code structure      │ All state is global; no classes → hard to read, test, extend.                                                                 │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Traffic‑light logic │ No red phase, no vehicle queue (cars disappear instantly).                                                                    │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Ambulance realism   │ Fixed speed, no priority override of normal signal timing.                                                                    │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Vehicle handling    │ No waiting queue, possible negative vehicle counts.                                                                           │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Configuration       │ All parameters hard‑coded; no CLI or config file.                                                                             │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ UI/UX               │ No start screen, instructions, pause/resume, FPS/timer display, log viewer.                                                   │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Testing             │ No unit tests for core functions.                                                                                             │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Code quality        │ Mixed naming, missing type hints/docstrings, no linting/CI.                                                                   │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Extensibility       │ Drawing and simulation logic are tangled; adding new features (pedestrians, different vehicle types) requires major rewrites. │
+├─────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Error handling      │ No validation of key inputs, no graceful shutdown handling.                                                                   │
+└─────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+
+Suggested Future Roadmap
+
+1. Modular refactor – introduce Simulation, TrafficLight, Ambulance, Renderer classes.2. Realistic cycle – add a red phase and a waiting queue for vehicles at red lights.3. Parameter configuration – expose window size, timings, vehicle counts, ambulance speed via CLI or JSON config.4. Enhanced UI – start screen, pause/resume, FPS/timer overlay, log viewer/clear option.5. Ambulance priority – keep emergency road green for the whole emergency duration.6. Unit tests – pytest for green‑time, next‑green selection, signal transitions (mock time.time).7. Code quality – adopt PEP8 naming, type hints, docstrings; integrate flake8/black and CI.8. Extensibility – separate rendering from simulation, use pygame sprite groups, add pedestrians or varied vehicle types.Bottom line: The simulator works, but it’s a prototype. Refactoring into classes, adding realistic traffic phases, making parameters configurable, and polishing the UI will turn it into a robust, extensible tool.
